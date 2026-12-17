@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Midnight — Admin Başvurusu</title>
+<meta name="description" content="Midnight sunucusu için admin (yönetici) başvuru sitesi. Formlar doğrudan gönderilir, şifreli kayıtlar yönetim panelinden incelenir.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#060813;--panel:#0d1124;--panel2:#141a37;--line:#232b55;--tx:#eef0ff;--mut:#8f98c8;--a:#8b7bff;--b:#4fd1ff;--c:#ff7ad9;--gold:#ffd98a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(70px + env(safe-area-inset-top,0px));color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+h1,h2,h3,h4{font-family:Syne,Inter,sans-serif;margin:0;letter-spacing:-.02em}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+radial-gradient(50% 40% at 85% 5%,#5b3df066,transparent),radial-gradient(45% 40% at 5% 35%,#1b8fd444,transparent),
+radial-gradient(40% 35% at 70% 90%,#ff7ad922,transparent);animation:au 18s ease-in-out infinite alternate}
+@keyframes au{to{transform:scale(1.15) translateY(-2%);opacity:.8}}
+main,nav,footer{position:relative;z-index:1}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 5vw;position:sticky;top:env(safe-area-inset-top,0px);background:#060813cc;backdrop-filter:blur(14px);z-index:20;border-bottom:1px solid #ffffff10}
+.logo{font-family:Syne,sans-serif;font-weight:800;font-size:1.25rem;display:flex;align-items:center;gap:8px;letter-spacing:.06em}
+.logo span{background:linear-gradient(120deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.links{display:flex;gap:6px;align-items:center}
+.links a,.btn{color:var(--mut);text-decoration:none;font-size:.9rem;padding:9px 16px;border-radius:999px;border:1px solid transparent;background:none;cursor:pointer;font-family:inherit;transition:.25s;display:inline-block}
+.links a:hover{color:var(--tx);background:#ffffff0d}
+.btn.pri{color:#fff;background:linear-gradient(120deg,var(--a),#5b8cff);font-weight:600;box-shadow:0 8px 30px #6d5cff66}
+.btn.pri:hover{transform:translateY(-3px);box-shadow:0 12px 40px #6d5cffaa}
+.btn.ghost{border-color:var(--line);color:var(--tx);background:#ffffff06}
+.btn.ghost:hover{border-color:var(--a);background:#8b7bff18}
+#adminBtn{display:inline-block;border-color:var(--c);color:var(--c)}
+section{padding:90px 5vw;max-width:1150px;margin:0 auto}
+.eyebrow{color:var(--b);font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;font-weight:600}
+section>h2{font-size:clamp(2rem,5vw,3.1rem);margin:8px 0 14px}
+.lead{color:var(--mut);max-width:680px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:36px}
+.card{position:relative;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:28px;transition:.3s;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),#8b7bff26,transparent 70%);opacity:0;transition:.3s;pointer-events:none}
+.card:hover{border-color:var(--a);transform:translateY(-5px)}.card:hover::after{opacity:1}
+.card h3{font-size:1.3rem;margin-bottom:8px}.card p{color:var(--mut);margin:0}.ic{font-size:2rem;margin-bottom:12px}
+footer{text-align:center;color:var(--mut);padding:50px 5vw 70px;border-top:1px solid #ffffff10;font-size:.9rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Admin & Panel */
+.ov{position:fixed;inset:0;background:#02030aee;z-index:50;display:none;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.ov.on{display:block}
+.panel{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px}
+.panel h3{font-size:1.1rem;margin:26px 0 12px;color:var(--b)}
+.fld{display:block;margin-bottom:12px}.fld span{display:block;font-size:.78rem;color:var(--mut);margin-bottom:4px}
+.fld input,.fld textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--tx);font:inherit;outline:none}
+.fld input:focus,.fld textarea:focus{border-color:var(--a)}.fld textarea{min-height:70px;resize:vertical}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;background:var(--panel2)}
+.qn{color:var(--b);font-size:.82rem;margin-bottom:4px;line-height:1.4}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:18px 0;color:var(--mut);font-size:.9rem}
+.chk input{margin-top:4px;accent-color:var(--a)}
+.out{width:100%;min-height:260px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font:.85rem/1.5 ui-monospace,monospace}
+.btn.del{color:#ff7a8a;border-color:#ff7a8a55;padding:5px 12px;font-size:.8rem}
+.btn.sm{padding:8px 16px}
+.login{max-width:380px;margin:12vh auto 0;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:32px;text-align:center}
+.login h2{margin:8px 0 18px}.login .fld{text-align:left}
+#adminLoginMessage{min-height:1.3em;font-size:.85rem;color:#ff7a8a;margin:8px 0 14px}
+.prog{height:6px;border-radius:99px;background:#ffffff12;overflow:hidden;margin:16px 0 4px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:.3s}
+.pt{font-size:.8rem;color:var(--mut);margin-bottom:6px}
+#box{margin-top:10px}
+#appErr{min-height:1.3em;color:#ff7a8a;font-size:.88rem;margin-bottom:10px}
+
+/* Status Lookup Box */
+.lookup-box{max-width:860px;margin:0 auto 24px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;text-align:left}
+.lookup-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.lookup-row input{flex:1;min-width:220px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--tx);font:inherit;outline:none}
+.lookup-row input:focus{border-color:var(--b)}
+.lookup-res{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);display:none}
+.lookup-res.on{display:block}
+.lookup-badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.82rem;margin-top:6px}
+.lookup-badge.pending{color:var(--gold);background:#ffd98a18;border:1px solid #ffd98a55}
+.lookup-badge.approved{color:#46f0a0;background:#46f0a018;border:1px solid #46f0a055}
+.lookup-badge.rejected{color:#ff7a8a;background:#ff7a8a18;border:1px solid #ff7a8a55}
+
+/* Admin application management */
+.admin-panel{max-width:1050px;max-height:calc(100vh - 40px);overflow:auto}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-head p{color:var(--mut);margin:4px 0 0;font-size:.88rem}
+.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.admin-stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.admin-stat strong{display:block;font:800 1.6rem Syne,sans-serif;color:var(--b)}
+.admin-stat span{font-size:.78rem;color:var(--mut)}
+.admin-tools{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0}
+.admin-tools select{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--tx);font:inherit}
+.app-list{display:grid;gap:10px}
+.app-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px;background:var(--panel2);border:1px solid var(--line);border-radius:15px}
+.app-item.selected{border-color:var(--a);box-shadow:0 0 0 1px #8b7bff44}
+.app-item h4{font-size:1rem;margin:0 0 3px}
+.app-item p{margin:0;color:var(--mut);font-size:.82rem;overflow-wrap:anywhere}
+.status-pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.72rem;color:var(--mut);white-space:nowrap}
+.status-pill.pending{color:var(--gold);border-color:#ffd98a55;background:#ffd98a10}
+.status-pill.approved{color:#69e6ad;border-color:#69e6ad55;background:#69e6ad10}
+.status-pill.rejected{color:#ff8797;border-color:#ff879755;background:#ff879710}
+.admin-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0}
+.admin-pagination span{color:var(--mut);font-size:.85rem}
+.app-detail{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:18px;background:#090d1c}
+.app-detail h3{margin:0 0 6px}
+.app-detail-intro{color:var(--mut);font-size:.83rem;margin:0 0 16px}
+.answer{padding:13px 0;border-top:1px solid #ffffff12}
+.answer strong{display:block;color:var(--b);font-size:.84rem;margin-bottom:6px}
+.answer p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tx);font-size:.92rem}
+.review-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.storage-status{margin:12px 0 0;color:var(--mut);font-size:.82rem;min-height:1.2em}
+.admin-login-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-login-actions .btn{flex:1}
+.copy-side{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+@media(max-width:650px){.admin-panel{padding:18px}.admin-stats{grid-template-columns:1fr 1fr;gap:7px}.admin-stat{padding:10px}.admin-stat strong{font-size:1.2rem}.app-item{align-items:flex-start;flex-direction:column}.app-item .btn{align-self:flex-end}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="aurora"></div>
+<nav>
+  <div class="logo">🌙 <span>MIDNIGHT</span></div>
+  <div class="links"><a href="index.html">← Ana Siteye Dön</a><button class="btn ghost" id="adminBtn" type="button">⚙ Yönetim</button></div>
+</nav>
+<main>
+  <section style="padding-top:70px;text-align:center">
+    <div class="eyebrow">Admin Başvurusu</div>
+    <h2 style="font-size:clamp(2.3rem,7vw,4rem)">Yönetici ekibine <span style="background:linear-gradient(110deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent">katıl</span></h2>
+    <p class="lead" style="margin:10px auto 0">Midnight'ta düzeni ve hikâyeyi birlikte yönetecek kişiler arıyoruz. Soruları kendi cümlelerinle, dürüstçe cevapla.</p>
+    <div class="modes" style="text-align:left">
+      <div class="card"><div class="ic">🎭</div><h3>RP bilgisi</h3><p>RP terimlerine ve kurallarına hâkim olmalısın.</p></div>
+      <div class="card"><div class="ic">⚖️</div><h3>Adil davranış</h3><p>Arkadaşlık değil kurallar önde. Sakin ve tarafsız kalabilmelisin.</p></div>
+      <div class="card"><div class="ic">🕒</div><h3>Aktiflik</h3><p>Düzenli olarak oyunda ve Discord'da bulunabilmelisin.</p></div>
+    </div>
+  </section>
+
+  <section style="padding-top:10px;padding-bottom:10px">
+    <div class="lookup-box">
+      <h3>📋 Başvuru Durumu Sorgula</h3>
+      <p style="color:var(--mut);font-size:.88rem;margin:4px 0 0">Daha önce başvuru yaptıysan <strong>Başvuru Numaranı</strong> veya <strong>Roblox Kullanıcı Adını</strong> yazarak sonucunu öğren.</p>
+      <div class="lookup-row">
+        <input id="lookupInput" placeholder="Örn: ADM-M5X9... veya Roblox kullanıcı adın">
+        <button class="btn pri" id="lookupBtn" type="button">Durumu Kontrol Et</button>
+      </div>
+      <div class="lookup-res" id="lookupRes"></div>
+    </div>
+  </section>
+
+  <section style="padding-top:20px"><div class="panel" id="box"></div></section>
+</main>
+<footer>© 2026 Midnight · Tüm hakları saklıdır</footer>
+
+<div class="ov" id="adminOverlay" aria-hidden="true">
+  <div class="login" id="adminLogin">
+    <div style="font-size:2.4rem">🌙</div>
+    <h2>Yönetici Girişi</h2>
+    <p style="color:var(--mut);font-size:.88rem;margin:0 0 18px">Başvuruları görüntülemek için giriş yap.</p>
+    <label class="fld"><span>Kullanıcı adı</span><input id="adminUser" autocomplete="username" placeholder="Kullanıcı adı"></label>
+    <label class="fld"><span>Şifre</span><input id="adminPass" type="password" autocomplete="current-password" placeholder="Şifre"></label>
+    <div id="adminLoginMessage" role="status" aria-live="polite"></div>
+    <div class="admin-login-actions">
+      <button class="btn pri" id="adminLoginBtn" type="button">Giriş Yap</button>
+      <button class="btn ghost" id="adminLoginClose" type="button">Kapat</button>
+    </div>
+  </div>
+
+  <div class="panel admin-panel" id="adminWorkspace" style="display:none">
+    <div class="admin-head">
+      <div><h2>⚙ Başvuru Yönetimi</h2><p>Gönderilen admin başvurularını buradan inceleyebilir, onaylayabilir veya reddedebilirsin.</p></div>
+      <div class="admin-login-actions">
+        <button class="btn ghost sm" id="adminLogout" type="button">Çıkış Yap</button>
+        <button class="btn ghost sm" id="adminClose" type="button">Kapat ✕</button>
+      </div>
+    </div>
+    <div class="admin-stats" id="adminStats"></div>
+    <div class="admin-tools">
+      <strong>Gelen başvurular</strong>
+      <select id="statusFilter" aria-label="Başvuru durumuna göre filtrele">
+        <option value="Tümü">Tüm başvurular</option>
+        <option value="Beklemede">Bekleyenler</option>
+        <option value="Onaylandı">Onaylananlar</option>
+        <option value="Reddedildi">Reddedilenler</option>
+      </select>
+    </div>
+    <div class="app-list" id="appList"></div>
+    <div class="admin-pagination">
+      <button class="btn ghost sm" id="prevPage" type="button">← Önceki</button>
+      <span id="pageInfo">Sayfa 1 / 1</span>
+      <button class="btn ghost sm" id="nextPage" type="button">Sonraki →</button>
+    </div>
+    <div id="appDetail"></div>
+    <p class="storage-status" id="adminNotice">Başvurular şifrelenerek saklanır; yalnızca yönetici girişiyle tam içerikleri görüntülenir.</p>
+  </div>
+</div>
+
+<script>
+var NAME="MIDNIGHT";
+var ADMIN_WEBHOOK_URL="https://discord.com/api/webhooks/1580459677643444366/OSj7mVuVQbsCgZF9LLfRgs2SgGSbFReveKj-gV_YXOSRvLnV_-ufpAuRCLo1XYB9zmea";
+var TERMS=[
+ "IC ve OOC nedir? Kısaca açıkla.",
+ "Metagaming nedir? Kısaca örnek ver.",
+ "Powergaming nedir ve neden yasaktır?",
+ "Fail RP nedir? Kısaca açıkla."
+];
+var SCEN=[
+ "Sohbette OOC hakaret eden bir oyuncuya ne yaparsın?",
+ "God-mod yapan bir oyuncuya adım adım ne yaparsın?",
+ "Yakın arkadaşın kural ihlali yaparsa nasıl davranırsın?",
+ "Verdiğin cezaya itiraz edip hakaret eden kişiye ne yaparsın?"
+];
+var $=function(i){return document.getElementById(i)};
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var F=[];
+
+var ADMIN_HASH="6eeea85bf2640daba715e7e3cf1f024da9d6d28b8ee7a9a7cc7df23641b2ae60";
+var ADMIN_PUBLIC_JWK={"kty":"RSA","n":"slVKsW6lz0vZPrMg82HVT79Gbh3bSrS5Ms5DVrtBCz3xYdgM9puB0BrSLMnwM4jdncwsnMOhshnZEEhzdaSPFwkOh4F4WuD9IvwSTwVDd-ntGHu-ewNK-ZFvVy66yfa1_xf9QKPO771cVzL4uYco2kbsdYJfEczsR3PdSpzbHbdYw3sq43CZraj4vjsQCML5TOieW2QQSpZhs6s5bM3CUMJyAJl5QcgPrq0ybAvYf2vBlUg16L0rAlEXNe0degj-7ap98iNFigXuysFSOlvB76S8eSWzbjanIWQZN574ZwKYh1JNGSWvTYTyFzWLHmLFljtZc6j1fq90JH4cbFhJiw","e":"AQAB","alg":"RSA-OAEP-256","ext":true,"key_ops":["encrypt"]};
+var ADMIN_PRIVATE_SALT="k+bukrz/9nMpucNCxU3h1Q==";
+var ADMIN_PRIVATE_IV="k/ZZhsLc0TfJMzAm";
+var ADMIN_PRIVATE_CIPHER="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";
+var PBKDF2_ITERATIONS=310000;
+var STORAGE_KEY="midnight_admin_applications_v1";
+
+var storedRecords=[],submissions=[],dbReady=true;
+var currentPage=1,pageSize=6,selectedId=null,adminAuthenticated=false,adminPrivateKey=null;
+var loginFails=0,loginLockUntil=0,refreshSequence=0;
+
+function loadRecords(){
+ try{
+  var raw=localStorage.getItem(STORAGE_KEY);
+  storedRecords=raw?JSON.parse(raw):[];
+  if(!Array.isArray(storedRecords))storedRecords=[];
+ }catch(e){
+  storedRecords=[];
+ }
+}
+function saveRecords(items){
+ storedRecords=items;
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(items));
+}
+
+function makeId(){return "ADM-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,7).toUpperCase()}
+function dateLabel(ms){try{return new Date(ms).toLocaleString("tr-TR",{dateStyle:"medium",timeStyle:"short"})}catch(e){return "Tarih yok"}}
+function statusClass(s){return s==="Onaylandı"?"approved":s==="Reddedildi"?"rejected":"pending"}
+function applicantValue(app,index){return app&&app.answers&&app.answers[index]?app.answers[index].a:"Belirtilmedi"}
+function fromB64(value){var raw=atob(value);var out=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out}
+function toB64(value){var bytes=new Uint8Array(value),bin="";for(var i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);return btoa(bin)}
+async function sha256(value){
+ var data=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
+ return Array.from(new Uint8Array(data)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+}
+async function importPublicKey(){
+ return await crypto.subtle.importKey("jwk",ADMIN_PUBLIC_JWK,{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
+}
+async function unlockPrivateKey(password){
+ var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"]);
+ var aes=await crypto.subtle.deriveKey(
+  {name:"PBKDF2",salt:fromB64(ADMIN_PRIVATE_SALT),iterations:PBKDF2_ITERATIONS,hash:"SHA-256"},
+  base,{name:"AES-GCM",length:256},false,["decrypt"]
+ );
+ var plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:fromB64(ADMIN_PRIVATE_IV)},aes,fromB64(ADMIN_PRIVATE_CIPHER));
+ var jwk=JSON.parse(new TextDecoder().decode(plain));
+ return await crypto.subtle.importKey("jwk",jwk,{name:"RSA-OAEP",hash:"SHA-256"},false,["decrypt"]);
+}
+async function encryptPayload(payload){
+ var pub=await importPublicKey();
+ var aes=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+ var iv=crypto.getRandomValues(new Uint8Array(12));
+ var rawAes=await crypto.subtle.exportKey("raw",aes);
+ var encryptedData=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},aes,new TextEncoder().encode(JSON.stringify(payload)));
+ var wrappedKey=await crypto.subtle.encrypt({name:"RSA-OAEP"},pub,rawAes);
+ return {data:toB64(encryptedData),iv:toB64(iv),key:toB64(wrappedKey)};
+}
+async function decryptRecord(record){
+ var wrapped=fromB64(record.encrypted.key);
+ var rawAes=await crypto.subtle.decrypt({name:"RSA-OAEP"},adminPrivateKey,wrapped);
+ var aes=await crypto.subtle.importKey("raw",rawAes,{name:"AES-GCM"},false,["decrypt"]);
+ var plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:fromB64(record.encrypted.iv)},aes,fromB64(record.encrypted.data));
+ var payload=JSON.parse(new TextDecoder().decode(plain));
+ return {id:record.id,createdAt:record.createdAt,status:record.status||"Beklemede",answers:payload.answers||[]};
+}
+async function refreshDecrypted(){
+ var seq=++refreshSequence;
+ if(!adminAuthenticated||!adminPrivateKey){submissions=[];return}
+ try{
+  loadRecords();
+  var clear=await Promise.all(storedRecords.map(decryptRecord));
+  if(seq!==refreshSequence||!adminAuthenticated)return;
+  submissions=clear;
+  renderAdmin();
+ }catch(e){
+  if(seq===refreshSequence)$("adminNotice").textContent="Başvurular çözülemedi. Şifreyi kontrol et veya sayfayı yenile.";
+ }
+}
+
+function build(){
+ var b=$("box");b.textContent="";F=[];
+ var pr=h("div","prog"),bar=h("i");pr.appendChild(bar);var pt=h("div","pt","0 / 0 soru dolduruldu");
+ b.appendChild(h("h2",0,"Başvuru Formu"));b.appendChild(h("p","app-detail-intro","Tüm alanları doldur. Gönderdiğinde başvurun doğrudan Midnight başvuru kayıtlarına iletilir."));
+ b.appendChild(pr);b.appendChild(pt);
+ function add(lab,area,grp){
+  var l=h("label","fld");l.appendChild(h("div","qn",lab));
+  var i=h(area?"textarea":"input");i.oninput=upd;l.appendChild(i);b.appendChild(l);F.push({q:lab,el:i,g:grp});
+ }
+ b.appendChild(h("h3",0,"Kişisel bilgiler"));
+ add("Roblox kullanıcı adın",0,"k");
+ add("Discord kullanıcı adın",0,"k");
+ b.appendChild(h("h3",0,"RP Terimleri"));TERMS.forEach(function(q,i){add((i+1)+". "+q,1,"t")});
+ b.appendChild(h("h3",0,"Senaryo Soruları"));SCEN.forEach(function(q,i){add((i+1)+". "+q,1,"s")});
+ var c=h("label","chk"),cb=h("input");cb.type="checkbox";c.appendChild(cb);c.appendChild(h("span",0,"Verdiğim bilgilerin doğru olduğunu ve cevapları kendim yazdığımı kabul ediyorum."));b.appendChild(c);
+ var er=h("div");er.id="appErr";b.appendChild(er);
+ var sb=h("button","btn pri submit-btn","Başvuruyu Gönder");sb.type="button";b.appendChild(sb);
+ var storageLine=h("div","storage-status","✓ Başvurun gönderilmeye hazır. Gönderilen formlar yönetim paneline kaydedilir.");storageLine.id="formStorageStatus";b.appendChild(storageLine);
+ function upd(){var n=F.filter(function(f){return f.el.value.trim()}).length;bar.style.width=(n/F.length*100)+"%";pt.textContent=n+" / "+F.length+" soru dolduruldu"}
+ upd();
+ sb.onclick=async function(){
+  for(var i=0;i<F.length;i++)if(!F[i].el.value.trim()){er.textContent="Lütfen tüm soruları doldur ("+(i+1)+". alan boş).";F[i].el.focus();return}
+  if(!cb.checked){er.textContent="Devam etmek için onay kutusunu işaretlemelisin.";return}
+  sb.disabled=true;sb.textContent="Gönderiliyor...";er.textContent="";
+  var robloxName=F[0].el.value.trim();
+  var discordName=F[1].el.value.trim();
+  var entry={id:makeId(),createdAt:Date.now(),status:"Beklemede",answers:F.map(function(f){return {q:f.q,g:f.g,a:f.el.value.trim()}})};
+  try{
+   var encrypted=await encryptPayload({answers:entry.answers});
+   var robloxHash=await sha256("roblox|"+robloxName.toLowerCase());
+   var discordHash=await sha256("discord|"+discordName.toLowerCase());
+   var record={id:entry.id,createdAt:entry.createdAt,status:"Beklemede",robloxHash:robloxHash,discordHash:discordHash,encrypted:encrypted};
+   loadRecords();
+   var updated=storedRecords.concat([record]);
+   saveRecords(updated);
+   try{await sendAdminWebhook(entry);}catch(wErr){}
+   if(adminAuthenticated)await refreshDecrypted();
+   result(entry);
+  }catch(e){
+   er.textContent="Başvuru kaydedilemedi. Lütfen tarayıcı ayarlarını kontrol edip tekrar dene.";
+   sb.disabled=false;sb.textContent="Başvuruyu Gönder";
+  }
+ };
+}
+
+function clipText(text,max){
+ var s=String(text==null||text===""?"Belirtilmedi":text);
+ return s.length>max?s.slice(0,max-3)+"...":s;
+}
+
+async function sendAdminWebhook(entry){
+ if(!ADMIN_WEBHOOK_URL||!entry)return;
+ var ans=Array.isArray(entry.answers)?entry.answers:[];
+ var roblox=ans[0]?ans[0].a:"Belirtilmedi";
+ var discord=ans[1]?ans[1].a:"Belirtilmedi";
+
+ var fields=[
+  {name:"Başvuru No",value:clipText(entry.id,1024),inline:true},
+  {name:"Roblox / Discord",value:clipText(roblox+" · "+discord,1024),inline:true}
+ ];
+
+ for(var i=0;i<ans.length&&fields.length<25;i++){
+  fields.push({
+   name:clipText(ans[i].q,256),
+   value:clipText(ans[i].a,1024),
+   inline:false
+  });
+ }
+
+ var res=await fetch(ADMIN_WEBHOOK_URL,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({
+   embeds:[{
+    title:clipText("🛡️ Yeni Admin Başvurusu — "+NAME,256),
+    color:0x8b7bff,
+    fields:fields.slice(0,25),
+    timestamp:new Date(entry.createdAt||Date.now()).toISOString()
+   }]
+  })
+ });
+ if(!res.ok){
+  throw new Error("Webhook HTTP "+res.status);
+ }
+}
+
+function entryText(entry){
+ var groups={k:"KİŞİSEL BİLGİLER",t:"RP TERİMLERİ",s:"SENARYO SORULARI"},last="",out="📋 ADMİN BAŞVURUSU — "+NAME+"\nBaşvuru No: "+entry.id+"\n";
+ (entry.answers||[]).forEach(function(a){if(a.g!==last){last=a.g;out+="\n== "+(groups[last]||"CEVAPLAR")+" ==\n"}out+="\n"+a.q+"\n→ "+a.a+"\n"});
+ return out;
+}
+function result(entry){
+ var b=$("box");b.textContent="";
+ b.appendChild(h("h2",0,"✅ Başvurun başarıyla gönderildi"));
+ var p=h("p",0,"Admin başvurun Midnight kayıt sistemine ulaştı. Yukarıdaki 'Başvuru Durumu Sorgula' bölümünden sonucunu takip edebilirsin.");p.style.color="var(--mut)";b.appendChild(p);
+ var ref=h("div","box","Başvuru numaran: "+entry.id);ref.style.marginTop="18px";b.appendChild(ref);
+ var tools=h("div","copy-side");
+ var cp=h("button","btn ghost","📋 Başvuru metnini kopyala");cp.type="button";
+ var note=h("span","storage-status","Başvuru numaranı saklayarak durumunu istediğin zaman kontrol edebilirsin.");
+ cp.onclick=async function(){
+  var txt=entryText(entry);
+  try{await navigator.clipboard.writeText(txt);note.textContent="Başvuru metni kopyalandı."}
+  catch(e){var ta=h("textarea","out");ta.value=txt;ta.readOnly=true;b.appendChild(ta);ta.select();note.textContent="Metni seçip kopyalayabilirsin."}
+ };
+ tools.appendChild(cp);b.appendChild(tools);b.appendChild(note);
+ var again=h("button","btn pri","← Forma dön");again.style.marginTop="12px";again.onclick=build;b.appendChild(again);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* Ziyaretçi başvuru durumu sorgulama */
+async function checkApplicationStatus(){
+ var q=$("lookupInput").value.trim();
+ var res=$("lookupRes");
+ res.textContent="";
+ if(!q){
+  res.classList.add("on");
+  res.textContent="Lütfen başvuru numaranı veya Roblox kullanıcı adını gir.";
+  return;
+ }
+ loadRecords();
+ var qUp=q.toUpperCase();
+ var rHash=await sha256("roblox|"+q.toLowerCase());
+ var dHash=await sha256("discord|"+q.toLowerCase());
+ var matches=storedRecords.filter(function(r){
+  return (r.id&&r.id.toUpperCase()===qUp)||r.robloxHash===rHash||r.discordHash===dHash;
+ });
+ res.classList.add("on");
+ if(!matches.length){
+  res.textContent="Bu bilgiyle eşleşen bir başvuru bulunamadı.";
+  return;
+ }
+ var latest=matches[matches.length-1];
+ var st=latest.status||"Beklemede";
+ var title=h("div",0,"Başvuru No: "+latest.id+" ("+dateLabel(latest.createdAt)+")");
+ title.style.fontWeight="600";
+ res.appendChild(title);
+ var badgeText=st==="Onaylandı"?"✅ Başvurun ONAYLANDI!":st==="Reddedildi"?"❌ Başvurun REDDEDİLDİ.":"⏳ Başvurun inceleniyor (Beklemede).";
+ res.appendChild(h("div","lookup-badge "+statusClass(st),badgeText));
+}
+$("lookupBtn").onclick=checkApplicationStatus;
+$("lookupInput").onkeydown=function(e){if(e.key==="Enter")checkApplicationStatus()};
+
+function renderAdmin(){
+ if(!$("adminStats")||!adminAuthenticated)return;
+ var counts={all:submissions.length,pending:0,approved:0,rejected:0};
+ submissions.forEach(function(a){if(a.status==="Onaylandı")counts.approved++;else if(a.status==="Reddedildi")counts.rejected++;else counts.pending++});
+ var st=$("adminStats");st.textContent="";
+ [[counts.all,"Toplam"],[counts.pending,"Bekleyen"],[counts.approved,"Onaylanan"],[counts.rejected,"Reddedilen"]].forEach(function(x){
+  var d=h("div","admin-stat"),n=h("strong",0,String(x[0]));d.appendChild(n);d.appendChild(h("span",0,x[1]));st.appendChild(d);
+ });
+ var filter=$("statusFilter")?$("statusFilter").value:"Tümü";
+ var items=submissions.slice().sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)}).filter(function(a){return filter==="Tümü"||(a.status||"Beklemede")===filter});
+ var pages=Math.max(1,Math.ceil(items.length/pageSize));if(currentPage>pages)currentPage=pages;
+ var list=$("appList");list.textContent="";
+ if(!items.length)list.appendChild(h("p","storage-status","Henüz gönderilmiş başvuru yok."));
+ items.slice((currentPage-1)*pageSize,currentPage*pageSize).forEach(function(app){
+  var item=h("div","app-item"+(app.id===selectedId?" selected":""));
+  var left=h("div");left.appendChild(h("h4",0,applicantValue(app,0)+" · "+applicantValue(app,1)));left.appendChild(h("p",0,app.id+" · "+dateLabel(app.createdAt)));
+  var right=h("div");right.style.cssText="display:flex;align-items:center;gap:9px;flex-wrap:wrap";
+  right.appendChild(h("span","status-pill "+statusClass(app.status||"Beklemede"),app.status||"Beklemede"));
+  var open=h("button","btn ghost sm","Formu incele");open.type="button";open.onclick=function(){selectedId=app.id;renderAdmin()};right.appendChild(open);
+  item.appendChild(left);item.appendChild(right);list.appendChild(item);
+ });
+ $("pageInfo").textContent="Sayfa "+currentPage+" / "+pages+" · "+items.length+" başvuru";
+ $("prevPage").disabled=currentPage<=1;$("nextPage").disabled=currentPage>=pages;
+ var chosen=submissions.find(function(a){return a.id===selectedId});renderDetail(chosen);
+}
+function renderDetail(app){
+ var host=$("appDetail");host.textContent="";if(!app)return;
+ var box=h("div","app-detail");box.appendChild(h("h3",0,"Başvuru detayları"));
+ box.appendChild(h("p","app-detail-intro","Başvuru no: "+app.id+" · Gönderim: "+dateLabel(app.createdAt)+" · Durum: "+(app.status||"Beklemede")));
+ (app.answers||[]).forEach(function(a){var ans=h("div","answer");ans.appendChild(h("strong",0,a.q));ans.appendChild(h("p",0,a.a));box.appendChild(ans)});
+ var actions=h("div","review-actions");
+ [["Onaylandı","✅ Onayla","pri"],["Reddedildi","✕ Reddet","ghost"],["Beklemede","Beklemeye al","ghost"]].forEach(function(x){
+  var btn=h("button","btn "+x[2]+" sm",x[1]);btn.type="button";btn.onclick=function(){updateStatus(app.id,x[0])};actions.appendChild(btn);
+ });
+ var cp=h("button","btn ghost sm","📋 Cevapları kopyala");cp.type="button";cp.onclick=async function(){
+  try{await navigator.clipboard.writeText(entryText(app));$("adminNotice").textContent="Başvuru metni kopyalandı."}
+  catch(e){$("adminNotice").textContent="Kopyalama desteklenmedi; cevapları seçerek kopyalayabilirsin."}
+ };
+ actions.appendChild(cp);
+ var del=h("button","btn del","🗑 Sil");del.type="button";del.onclick=function(){deleteApplication(app.id)};
+ actions.appendChild(del);
+ box.appendChild(actions);host.appendChild(box);
+}
+function updateStatus(id,status){
+ if(!adminAuthenticated)return;
+ loadRecords();
+ var updated=storedRecords.map(function(a){return a.id===id?Object.assign({},a,{status:status,reviewedAt:Date.now()}):a});
+ try{
+  saveRecords(updated);
+  submissions=submissions.map(function(a){return a.id===id?Object.assign({},a,{status:status,reviewedAt:Date.now()}):a});
+  $("adminNotice").textContent="✅ Başvuru durumu '"+status+"' olarak güncellendi.";
+  renderAdmin();
+ }catch(e){$("adminNotice").textContent="Başvuru durumu kaydedilemedi."}
+}
+function deleteApplication(id){
+ if(!adminAuthenticated)return;
+ loadRecords();
+ var updated=storedRecords.filter(function(a){return a.id!==id});
+ saveRecords(updated);
+ submissions=submissions.filter(function(a){return a.id!==id});
+ if(selectedId===id)selectedId=null;
+ $("adminNotice").textContent="🗑 Başvuru silindi.";
+ renderAdmin();
+}
+
+function showAdminLogin(){
+ $("adminWorkspace").style.display="none";$("adminLogin").style.display="block";
+ $("adminLoginMessage").textContent="";$("adminPass").value="";
+ $("adminOverlay").classList.add("on");$("adminOverlay").setAttribute("aria-hidden","false");
+ $("adminUser").focus();
+}
+async function doAdminLogin(){
+ var msg=$("adminLoginMessage");
+ if(Date.now()<loginLockUntil){msg.textContent="Çok fazla deneme. "+Math.ceil((loginLockUntil-Date.now())/1000)+" saniye sonra tekrar dene.";return}
+ var username=$("adminUser").value.trim(),password=$("adminPass").value;
+ try{
+  if(username!=="admin"||await sha256("midnight|"+username+"|"+password)!==ADMIN_HASH){
+   loginFails++;msg.textContent="Kullanıcı adı veya şifre hatalı.";
+   if(loginFails>=5){loginLockUntil=Date.now()+30000;loginFails=0;msg.textContent="Çok fazla hatalı deneme. 30 saniye bekle."}
+   return;
+  }
+  msg.textContent="Giriş doğrulanıyor...";
+  adminPrivateKey=await unlockPrivateKey(password);
+  adminAuthenticated=true;loginFails=0;currentPage=1;selectedId=null;
+  $("adminLogin").style.display="none";$("adminWorkspace").style.display="block";
+  $("adminNotice").textContent="Başvurular yüklendi.";
+  await refreshDecrypted();
+ }catch(e){msg.textContent="Giriş doğrulanamadı. Şifreni kontrol et."}
+}
+function closeAdmin(){ $("adminOverlay").classList.remove("on");$("adminOverlay").setAttribute("aria-hidden","true") }
+function logoutAdmin(){
+ adminAuthenticated=false;adminPrivateKey=null;submissions=[];selectedId=null;refreshSequence++;
+ $("adminWorkspace").style.display="none";$("adminLogin").style.display="block";$("adminUser").value="";$("adminPass").value="";
+ closeAdmin();
+}
+
+$("adminBtn").onclick=function(){showAdminLogin()};
+$("adminLoginBtn").onclick=doAdminLogin;
+$("adminPass").onkeydown=function(e){if(e.key==="Enter")doAdminLogin()};
+$("adminUser").onkeydown=function(e){if(e.key==="Enter")$("adminPass").focus()};
+$("adminLoginClose").onclick=closeAdmin;
+$("adminClose").onclick=closeAdmin;
+$("adminLogout").onclick=logoutAdmin;
+$("adminOverlay").addEventListener("click",function(e){if(e.target===$("adminOverlay"))closeAdmin()});
+$("statusFilter").onchange=function(){currentPage=1;selectedId=null;renderAdmin()};
+$("prevPage").onclick=function(){if(currentPage>1){currentPage--;renderAdmin()}};
+$("nextPage").onclick=function(){currentPage++;renderAdmin()};
+
+loadRecords();
+build();
+(function(){
+ var c=$("sky"),x=c.getContext("2d"),S=[],W,H;
+ function rs(){W=c.width=innerWidth;H=c.height=innerHeight;S=[];for(var i=0;i<Math.min(130,W*H/9000);i++)S.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.2,p:Math.random()*6,s:Math.random()*.02+.005,v:Math.random()*.15+.03})}
+ function dr(){x.clearRect(0,0,W,H);S.forEach(function(s){s.p+=s.s;s.y-=s.v;if(s.y<0)s.y=H;x.globalAlpha=.3+.7*Math.abs(Math.sin(s.p));x.fillStyle="#cfd6ff";x.beginPath();x.arc(s.x,s.y,s.r,0,6.3);x.fill()});requestAnimationFrame(dr)}
+ rs();addEventListener("resize",rs);dr();
+})();
+</script>
+</body>
+</html>

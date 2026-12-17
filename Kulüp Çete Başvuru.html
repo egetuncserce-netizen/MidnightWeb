@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Midnight — Kulüp & Çete Alım</title>
+<meta name="description" content="Midnight Kulüp ve Çete başvuru portalı. Kizuna ve Gakuran RP başvuruları, görsel yükleme, RP kuralları, başvuru durum sorgu ve yönetim paneli.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#060813;--panel:#0d1124;--panel2:#141a37;--line:#232b55;--tx:#eef0ff;--mut:#8f98c8;--a:#8b7bff;--b:#4fd1ff;--c:#ff7ad9;--gold:#ffd98a;--ok:#46f0a0;--warn:#ffd98a;--bad:#ff7a8a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(74px + env(safe-area-inset-top,0px));color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+h1,h2,h3,h4{font-family:Syne,Inter,sans-serif;margin:0;letter-spacing:-.02em}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+radial-gradient(50% 40% at 85% 5%,#5b3df066,transparent),radial-gradient(45% 40% at 5% 35%,#1b8fd444,transparent),
+radial-gradient(40% 35% at 70% 90%,#ff7ad922,transparent);animation:au 18s ease-in-out infinite alternate}
+@keyframes au{to{transform:scale(1.15) translateY(-2%);opacity:.8}}
+main,nav,footer{position:relative;z-index:1}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 5vw;position:sticky;top:env(safe-area-inset-top,0px);background:#060813cc;backdrop-filter:blur(14px);z-index:20;border-bottom:1px solid #ffffff10}
+.logo{font-family:Syne,sans-serif;font-weight:800;font-size:1.2rem;display:flex;align-items:center;gap:8px;letter-spacing:.06em;text-decoration:none;color:var(--tx)}
+.logo span{background:linear-gradient(120deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.links{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.links a,.btn{color:var(--mut);text-decoration:none;font-size:.9rem;padding:9px 16px;border-radius:999px;border:1px solid transparent;background:none;cursor:pointer;font-family:inherit;transition:.25s;display:inline-block}
+.links a:hover{color:var(--tx);background:#ffffff0d}
+.btn.pri{color:#fff;background:linear-gradient(120deg,var(--a),#5b8cff);font-weight:600;box-shadow:0 8px 30px #6d5cff66}
+.btn.pri:hover{transform:translateY(-2px);box-shadow:0 12px 38px #6d5cffaa}
+.btn.pri:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{border-color:var(--line);color:var(--tx);background:#ffffff06}
+.btn.ghost:hover{border-color:var(--a);background:#8b7bff18}
+.btn.sm{padding:8px 14px;font-size:.82rem}
+.btn.del{color:#ff7a8a;border-color:#ff7a8a55;padding:5px 12px;font-size:.8rem}
+#adminBtn{border-color:var(--c);color:var(--c)}
+.wrap{max-width:860px;margin:0 auto;padding:44px 5vw 80px}
+.hero-mini{text-align:center;padding-bottom:28px}
+.badge{display:inline-flex;gap:8px;align-items:center;font-size:.8rem;color:var(--b);border:1px solid #4fd1ff44;background:#4fd1ff10;padding:6px 14px;border-radius:999px;margin-bottom:16px}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.hero-mini h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.08}
+.hero-mini h1 em{font-style:normal;background:linear-gradient(110deg,var(--a),var(--b),var(--c),var(--a));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gr 8s linear infinite}
+@keyframes gr{to{background-position:300% 0}}
+.lead{color:var(--mut);max-width:640px;margin:12px auto 0;font-size:.98rem}
+.form-card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:26px;padding:30px;box-shadow:0 24px 70px -28px #6d5cff66}
+.sec-title{font-size:1.05rem;color:var(--b);margin:24px 0 12px}
+.sec-title:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;font-size:.8rem;color:var(--mut);margin-bottom:6px}
+.fld input,.fld textarea,.fld select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--tx);font:inherit;outline:none;transition:.2s}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--a);box-shadow:0 0 0 3px #8b7bff22}
+.fld textarea{min-height:84px;resize:vertical}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.choice-pill{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer;font-weight:500;font-size:.92rem;transition:.2s}
+.choice-pill input{position:absolute;opacity:0;pointer-events:none}
+.choice-pill.active{border-color:var(--a);background:linear-gradient(145deg,#1d2552,#131936);color:var(--tx);box-shadow:0 0 24px -6px var(--a)}
+.upload-box{border:1px dashed var(--line);border-radius:16px;padding:16px;background:var(--bg);margin-bottom:16px}
+.upload-box input[type="file"]{width:100%;color:var(--mut);font-size:.86rem}
+.preview-wrap{margin-top:14px;text-align:center}
+.preview-wrap img{max-width:100%;max-height:240px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto}
+.preview-meta{font-size:.78rem;color:var(--mut);margin-top:6px}
+.rp-card{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#0a0e2088;margin-bottom:12px}
+.rp-card .fld{margin-bottom:0}
+.savebar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.code-box{margin-top:18px;border:1px solid #46f0a055;background:#46f0a012;border-radius:16px;padding:16px;display:none}
+.code-box.on{display:block}
+.code-val{font-family:Syne,sans-serif;font-size:1.35rem;letter-spacing:.08em;color:var(--ok);margin:6px 0}
+.closed-banner{border:1px solid #ff7a8a55;background:#ff7a8a14;color:#ff9ba7;border-radius:16px;padding:16px;text-align:center;margin-bottom:16px;display:none}
+.closed-banner.on{display:block}
+#statusMsg{font-size:.9rem;min-height:1.4em}
+.query-card{margin-top:24px;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:26px;padding:28px}
+.query-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.query-bar input{flex:1 1 240px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--tx);font:inherit;outline:none;text-transform:uppercase;letter-spacing:.04em}
+.query-bar input:focus{border-color:var(--b)}
+.query-res{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);display:none}
+.query-res.on{display:block}
+.st-badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.76rem;font-weight:700;letter-spacing:.04em}
+.st-Beklemede{color:var(--warn);background:#ffd98a1a;border:1px solid #ffd98a55}
+.st-Onaylandı{color:var(--ok);background:#46f0a01a;border:1px solid #46f0a055}
+.st-Reddedildi{color:var(--bad);background:#ff7a8a1a;border:1px solid #ff7a8a55}
+.q-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px;font-size:.86rem}
+.q-item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.q-item small{display:block;color:var(--mut);font-size:.74rem}
+footer{text-align:center;color:var(--mut);padding:34px 5vw 60px;border-top:1px solid #ffffff10;font-size:.88rem}
+.alink{color:var(--mut);font-size:.8rem;text-decoration:none;opacity:.65;display:inline-block;margin-top:10px}
+.alink:hover{opacity:1;color:var(--tx)}
+.ov{position:fixed;inset:0;background:#02030aee;z-index:50;display:none;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.ov.on{display:block}
+.panel{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.panel h3{font-size:1.05rem;margin:24px 0 12px;color:var(--b)}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;background:var(--panel2)}
+.chk{display:flex;gap:10px;align-items:center;margin:12px 0;color:var(--tx);font-size:.9rem;cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:var(--ok)}
+.login{max-width:380px;margin:12vh auto 0;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:32px;text-align:center}
+.login h2{margin:8px 0 18px}.login .fld{text-align:left}
+#lmsg{min-height:1.3em;font-size:.85rem;color:#ff7a8a;margin:8px 0 14px}
+.log-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);margin-bottom:10px;font-size:.84rem}
+.log-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--gold);font-weight:600;margin-bottom:8px}
+@media(max-width:700px){
+ .row,.choice-grid{grid-template-columns:1fr}
+ nav{flex-wrap:wrap;padding:10px 3vw}
+ .links{flex:1 1 100%;justify-content:center;gap:4px}
+ .links a,.links .btn{padding:7px 10px;font-size:.78rem}
+ .form-card,.query-card{padding:20px}
+}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="aurora"></div>
+<nav>
+  <a class="logo" href="#top">🌙 <span data-t="logo"></span></a>
+  <div class="links">
+    <a href="#formSec" data-t="nvForm"></a>
+    <a href="#sorguSec" data-t="nvQuery"></a>
+    <button class="btn ghost" id="adminBtn" type="button">⚙ Yönetim</button>
+  </div>
+</nav>
+
+<main id="top" class="wrap">
+  <header class="hero-mini">
+    <div class="badge"><i></i><span data-t="badge"></span></div>
+    <h1><span data-t="h1a"></span> <em data-t="h1b"></em></h1>
+    <p class="lead" data-t="lead"></p>
+  </header>
+
+  <section id="formSec" class="form-card">
+    <div class="closed-banner" id="closedBanner" data-t="closedMsg"></div>
+
+    <form id="appForm">
+      <h3 class="sec-title" data-t="s1"></h3>
+
+      <span class="fld" style="margin-bottom:4px"><span data-t="gameLabel"></span></span>
+      <div class="choice-grid" id="gameChoices">
+        <label class="choice-pill active">
+          <input type="radio" name="game" value="Kizuna" checked>
+          <span>🔗 Kizuna</span>
+        </label>
+        <label class="choice-pill">
+          <input type="radio" name="game" value="Gakuran">
+          <span>🎒 Gakuran</span>
+        </label>
+      </div>
+
+      <div class="row">
+        <label class="fld">
+          <span data-t="discordNickLabel"></span>
+          <input id="fDiscordNick" required placeholder="ör. koji_hoshigaki">
+        </label>
+        <label class="fld">
+          <span id="rpNickLabel">Kizuna RP Adı *</span>
+          <input id="fRpNick" required placeholder="Karakter / RP adını gir">
+        </label>
+      </div>
+
+      <span class="fld" style="margin-bottom:4px"><span data-t="typeLabel"></span></span>
+      <div class="choice-grid" id="typeChoices">
+        <label class="choice-pill active">
+          <input type="radio" name="groupType" value="Kulüp" checked>
+          <span>🏫 Kulüp</span>
+        </label>
+        <label class="choice-pill">
+          <input type="radio" name="groupType" value="Çete">
+          <span>🔥 Çete</span>
+        </label>
+      </div>
+
+      <h3 class="sec-title" data-t="s2"></h3>
+      <div class="upload-box">
+        <label class="fld" style="margin-bottom:0">
+          <span data-t="imgLabel"></span>
+          <input id="fImage" type="file" accept="image/*">
+        </label>
+        <div class="preview-wrap" id="imgPreviewWrap" style="display:none">
+          <img id="imgPreview" alt="Kulüp veya çete fotoğrafı önizlemesi">
+          <div class="preview-meta" id="imgMeta"></div>
+        </div>
+      </div>
+
+      <h3 class="sec-title" data-t="s3"></h3>
+      <label class="fld">
+        <span data-t="rulesQ"></span>
+        <select id="fRulesAgree" required>
+          <option value="" selected disabled>Seçiniz...</option>
+          <option value="Evet, tüm RP terimlerine ve kurallarına uyacağım.">Evet, tüm RP terimlerine ve kurallarına uyacağım.</option>
+          <option value="Evet, kabul ediyorum.">Evet, kabul ediyorum.</option>
+          <option value="Hayır, uymayacağım.">Hayır, uymayacağım.</option>
+        </select>
+      </label>
+
+      <div class="rp-card">
+        <label class="fld">
+          <span data-t="failRpQ"></span>
+          <textarea id="fFailRp" required placeholder="Fail RP nedir ve oyunda nasıl kaçınırsın?"></textarea>
+        </label>
+      </div>
+
+      <div class="rp-card">
+        <label class="fld">
+          <span data-t="fearRpQ"></span>
+          <textarea id="fFearRp" required placeholder="Fear RP nedir ve tehlike anında nasıl davranırsın?"></textarea>
+        </label>
+      </div>
+
+      <div class="rp-card">
+        <label class="fld">
+          <span data-t="powerPgQ"></span>
+          <textarea id="fPowerPg" required placeholder="Power Gaming nedir ve neden yapılmamalıdır?"></textarea>
+        </label>
+      </div>
+
+      <div class="savebar">
+        <button class="btn pri" type="submit" id="submitBtn" data-t="submitBtn"></button>
+        <button class="btn ghost sm" type="button" id="clearBtn">Formu Temizle</button>
+        <span id="statusMsg"></span>
+      </div>
+    </form>
+
+    <div class="code-box" id="codeBox">
+      <div style="font-size:.82rem;color:var(--mut)">Başvurunuz oluşturuldu ve Discord'a gönderildi. Başvuru Kodunuz:</div>
+      <div class="code-val" id="codeVal"></div>
+      <button class="btn ghost sm" type="button" id="copyCodeBtn">Kodu Kopyala</button>
+    </div>
+  </section>
+
+  <section id="sorguSec" class="query-card">
+    <div class="eyebrow" style="color:var(--b);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600">Durum Sorgu</div>
+    <h2 style="font-size:clamp(1.5rem,3.5vw,2.1rem);margin-top:6px" data-t="queryTitle"></h2>
+    <p class="lead" style="margin:8px 0 0;font-size:.92rem" data-t="queryLead"></p>
+    <div class="query-bar">
+      <input id="queryInput" placeholder="ör. MN-KC-A1B2C3">
+      <button class="btn pri" type="button" id="queryBtn" data-t="queryBtn"></button>
+    </div>
+    <div class="query-res" id="queryRes"></div>
+  </section>
+</main>
+
+<footer>
+  <div data-t="foot"></div>
+  <a href="#" class="alink" id="adminLink">🔒 Admin</a>
+</footer>
+
+<div class="ov" id="ov">
+  <div class="login" id="login">
+    <div style="font-size:2.4rem">🌙</div>
+    <h2>Admin Girişi</h2>
+    <label class="fld"><span>Kullanıcı adı</span><input id="lu" autocomplete="username"></label>
+    <label class="fld"><span>Şifre</span><input id="lp" type="password" autocomplete="current-password"></label>
+    <div id="lmsg"></div>
+    <button class="btn pri" id="loginBtn" style="width:100%">Giriş Yap</button>
+    <button class="btn ghost sm" id="loginClose" style="margin-top:10px">Vazgeç</button>
+  </div>
+
+  <div class="panel" id="panel" style="display:none">
+    <div class="ph">
+      <h2>⚙ Kulüp & Çete Yönetim Paneli</h2>
+      <div>
+        <button class="btn ghost sm" id="closeBtn">Kapat ✕</button>
+        <button class="btn ghost sm" id="outBtn">Çıkış</button>
+      </div>
+    </div>
+    <div id="msg">Başvuru metinlerini, webhook adresini, alım durumunu ve başvuru durumlarını buradan yönetebilirsin.</div>
+    <div id="pform"></div>
+    <div class="savebar">
+      <button class="btn pri" id="saveBtn">💾 Kaydet</button>
+      <button class="btn ghost sm" id="resetBtn">Varsayılana Dön</button>
+      <span id="msg2"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+var STORAGE_KEY="midnight_club_gang_portal_v1";
+var HASH="6eeea85bf2640daba715e7e3cf1f024da9d6d28b8ee7a9a7cc7df23641b2ae60";
+var DEFAULT_WEBHOOK="https://discord.com/api/webhooks/1580503577842159698/SD8K_UfkqJf8FqkMWLKdMDMtp6ngaQiTTetDrcfY5-Io7p6PV3mAaKiZxdpFubu-4g7G";
+var SAVED=null;
+try{var raw=localStorage.getItem(STORAGE_KEY);if(raw)SAVED=JSON.parse(raw);}catch(e){}
+
+var DEF={
+ t:{
+  logo:"MIDNIGHT",
+  nvForm:"Başvuru Formu",
+  nvQuery:"Durum Sorgu",
+  badge:"Kulüp & Çete Alımları",
+  h1a:"Kulüp & Çete",
+  h1b:"Başvurusu",
+  lead:"Kizuna veya Gakuran için kulüp ya da çete başvurunu oluştur. Görselini ekle, RP terimlerini yanıtla ve başvuru kodunu al.",
+  closedMsg:"Kulüp ve çete başvuruları şu anda yönetim tarafından geçici olarak kapatılmıştır.",
+  s1:"1. Kimlik, Oyun & Yapı Bilgileri",
+  gameLabel:"Hangi oyunda başvuru yapıyorsun? (Kizuna / Gakuran) *",
+  discordNickLabel:"Discord Nick *",
+  kizunaNickLabel:"Kizuna RP Adı *",
+  gakuranNickLabel:"Gakuran RP Adı *",
+  typeLabel:"Kulüp mü, Çete mi? *",
+  s2:"2. Kulüp veya Çete Fotoğrafı",
+  imgLabel:"Kulüp veya çetenin fotoğrafını yükle *",
+  s3:"3. RP Kuralları ve Terimleri",
+  rulesQ:"RP terimlerine ve kurallarına uyacak mısın? *",
+  failRpQ:"Fail RP nedir ve nasıl kaçınırsın? *",
+  fearRpQ:"Fear RP nedir ve tehlike anında nasıl davranırsın? *",
+  powerPgQ:"Power Gaming nedir ve neden yapılmamalıdır? *",
+  submitBtn:"Başvuruyu Gönder",
+  queryTitle:"Başvuru Durum Sorgulama",
+  queryLead:"Başvuru sonunda aldığın kodu girerek güncel durumunu sorgula.",
+  queryBtn:"Durumu Sorgula",
+  foot:"© 2026 Midnight · Kulüp & Çete Alım Sistemi"
+ },
+ open:true,
+ webhook:DEFAULT_WEBHOOK,
+ codePrefix:"MN-KC",
+ submissions:[]
+};
+
+var TK=[
+ ["Genel & Başlık",[["logo","Üst logo yazısı"],["nvForm","Form menü yazısı"],["nvQuery","Sorgu menü yazısı"],["badge","Rozet yazısı"],["h1a","Başlık (düz kısım)"],["h1b","Başlık (renkli kısım)"],["lead","Açıklama metni",1],["closedMsg","Kapalıyken uyarı mesajı",1]]],
+ ["Sorular & Sorgu Metinleri",[["s1","Bölüm 1 başlığı"],["gameLabel","Oyun seçimi sorusu"],["discordNickLabel","Discord nick etiketi"],["kizunaNickLabel","Kizuna seçilince RP adı etiketi"],["gakuranNickLabel","Gakuran seçilince RP adı etiketi"],["typeLabel","Kulüp / Çete sorusu"],["s2","Bölüm 2 başlığı"],["imgLabel","Fotoğraf yükleme etiketi"],["s3","Bölüm 3 başlığı"],["rulesQ","RP terimlerine uyum sorusu"],["failRpQ","Fail RP sorusu"],["fearRpQ","Fear RP sorusu"],["powerPgQ","Power Gaming sorusu"],["submitBtn","Gönder butonu yazısı"],["queryTitle","Sorgu bölüm başlığı"],["queryLead","Sorgu açıklama metni",1],["queryBtn","Sorgula butonu yazısı"],["foot","Alt bilgi yazısı"]]]
+];
+
+var cfg,authed=false,draft=null,fails=0,lockUntil=0;
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function asBool(v,fb){
+ if(typeof v==="boolean")return v;
+ if(v===null||v===undefined||v==="")return fb;
+ var s=String(v).trim().toLowerCase();
+ if(["false","0","no","off","pasif","kapalı","kapali"].indexOf(s)!==-1)return false;
+ if(["true","1","yes","on","aktif","açık","acik"].indexOf(s)!==-1)return true;
+ return fb;
+}
+function normStatus(st){
+ if(["Beklemede","Onaylandı","Reddedildi"].indexOf(st)!==-1)return st;
+ return "Beklemede";
+}
+function merge(d,s){
+ var o=clone(d);
+ if(s){
+  if(s.t)o.t=Object.assign({},d.t,s.t);
+  if(Object.prototype.hasOwnProperty.call(s,"open"))o.open=asBool(s.open,d.open);
+  if(typeof s.webhook==="string"&&s.webhook.trim())o.webhook=s.webhook.trim();
+  if(typeof s.codePrefix==="string"&&s.codePrefix.trim())o.codePrefix=s.codePrefix.trim().toUpperCase();
+  if(Array.isArray(s.submissions)){
+   o.submissions=s.submissions.slice(0,50).map(function(x){
+    return Object.assign({},x,{status:normStatus(x&&x.status),note:String((x&&x.note)||"")});
+   });
+  }
+ }
+ return o;
+}
+cfg=merge(DEF,SAVED);
+
+var $=function(id){return document.getElementById(id)};
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function get(o,p){return p.split(".").reduce(function(a,k){return a==null?a:a[k]},o)}
+function set(o,p,v){var a=p.split("."),l=a.pop(),c=a.reduce(function(x,k){return x[k]},o);c[l]=v}
+
+function currentGame(){
+ var r=document.querySelector('input[name="game"]:checked');
+ return r?r.value:"Kizuna";
+}
+function currentGroupType(){
+ var r=document.querySelector('input[name="groupType"]:checked');
+ return r?r.value:"Kulüp";
+}
+function syncRpNickLabel(){
+ var g=currentGame();
+ $("rpNickLabel").textContent=g==="Gakuran"?(cfg.t.gakuranNickLabel||"Gakuran RP Adı *"):(cfg.t.kizunaNickLabel||"Kizuna RP Adı *");
+ $("fRpNick").placeholder=g+" karakter/RP adını yaz";
+}
+function syncChoicePills(groupId){
+ var box=$(groupId);if(!box)return;
+ var pills=box.querySelectorAll(".choice-pill");
+ pills.forEach(function(p){
+  var inp=p.querySelector("input");
+  p.classList.toggle("active",!!(inp&&inp.checked));
+  if(inp){
+   inp.onchange=function(){
+    pills.forEach(function(x){var xi=x.querySelector("input");x.classList.toggle("active",!!(xi&&xi.checked))});
+    if(groupId==="gameChoices")syncRpNickLabel();
+   };
+  }
+ });
+}
+
+function render(){
+ document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=cfg.t[e.dataset.t]||""});
+ syncRpNickLabel();
+ var isOpen=asBool(cfg.open,true);
+ $("closedBanner").classList.toggle("on",!isOpen);
+ $("submitBtn").disabled=!isOpen;
+}
+
+$("fImage").onchange=function(){
+ var f=this.files&&this.files[0];
+ var wrap=$("imgPreviewWrap"),img=$("imgPreview"),meta=$("imgMeta");
+ if(!f){img.removeAttribute("src");meta.textContent="";wrap.style.display="none";return}
+ var kb=(f.size/1024).toFixed(1);
+ meta.textContent=f.name+" ("+kb+" KB)";
+ var reader=new FileReader();
+ reader.onload=function(ev){img.src=ev.target.result;wrap.style.display="block"};
+ reader.readAsDataURL(f);
+};
+
+function generateCode(){
+ var pfx=String(cfg.codePrefix||"MN-KC").replace(/[^A-Za-z0-9-]/g,"").slice(0,10)||"MN-KC";
+ var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ var part="";
+ for(var i=0;i<6;i++)part+=chars.charAt(Math.floor(Math.random()*chars.length));
+ return pfx+"-"+part;
+}
+
+function resetForm(){
+ $("appForm").reset();
+ syncChoicePills("gameChoices");
+ syncChoicePills("typeChoices");
+ syncRpNickLabel();
+ $("imgPreview").removeAttribute("src");
+ $("imgMeta").textContent="";
+ $("imgPreviewWrap").style.display="none";
+ $("statusMsg").textContent="";
+}
+$("clearBtn").onclick=function(){resetForm();$("codeBox").classList.remove("on")};
+
+$("copyCodeBtn").onclick=function(){
+ var txt=$("codeVal").textContent.trim();
+ if(!txt)return;
+ navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(function(){
+  $("copyCodeBtn").textContent="Kopyalandı ✓";
+  setTimeout(function(){$("copyCodeBtn").textContent="Kodu Kopyala"},1600);
+ }):null;
+};
+
+function renderQueryResult(codeRaw){
+ var qRes=$("queryRes");
+ var code=String(codeRaw||"").trim().toUpperCase();
+ qRes.textContent="";
+ if(!code){
+  qRes.classList.add("on");
+  qRes.appendChild(h("p",0,"Lütfen geçerli bir başvuru kodu gir."));
+  return;
+ }
+ var list=Array.isArray(cfg.submissions)?cfg.submissions:[];
+ var found=null;
+ for(var i=0;i<list.length;i++){
+  if(String(list[i].code||"").toUpperCase()===code){found=list[i];break}
+ }
+ qRes.classList.add("on");
+ if(!found){
+  qRes.appendChild(h("p",0,"Bu kod ("+code+") için bu tarayıcıda kayıtlı başvuru bulunamadı."));
+  return;
+ }
+ var st=normStatus(found.status);
+ var top=h("div","log-top");
+ top.appendChild(h("span",0,"Kod: "+found.code));
+ top.appendChild(h("span","st-badge st-"+st,st));
+ qRes.appendChild(top);
+
+ var grid=h("div","q-grid");
+ function addInfo(k,v){
+  var box=h("div","q-item");
+  box.appendChild(h("small",0,k));
+  box.appendChild(document.createTextNode(v||"-"));
+  grid.appendChild(box);
+ }
+ addInfo("Tür",found.type);
+ addInfo("Oyun",found.game);
+ addInfo("Discord Nick",found.discordNick);
+ addInfo("RP Adı",found.rpNick);
+ addInfo("Tarih",found.date);
+ addInfo("Görsel",found.fileName);
+ qRes.appendChild(grid);
+
+ if(found.note&&String(found.note).trim()){
+  var nBox=h("div","q-item");
+  nBox.style.marginTop="10px";
+  nBox.appendChild(h("small",0,"Yönetim Notu"));
+  nBox.appendChild(document.createTextNode(String(found.note).trim()));
+  qRes.appendChild(nBox);
+ }
+}
+$("queryBtn").onclick=function(){renderQueryResult($("queryInput").value)};
+$("queryInput").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();renderQueryResult($("queryInput").value)}};
+
+$("appForm").onsubmit=async function(e){
+ e.preventDefault();
+ var st=$("statusMsg"),btn=$("submitBtn");
+ if(!asBool(cfg.open,true)){
+  st.style.color="#ff7a8a";
+  st.textContent=cfg.t.closedMsg||"Başvurular kapalı.";
+  return;
+ }
+ var hook=String(cfg.webhook||DEFAULT_WEBHOOK).trim();
+ if(hook.indexOf("https://discord.com/api/webhooks/")!==0&&hook.indexOf("https://discordapp.com/api/webhooks/")!==0){
+  st.style.color="#ff7a8a";
+  st.textContent="Webhook adresi geçersiz.";
+  return;
+ }
+
+ var game=currentGame();
+ var discordNick=$("fDiscordNick").value.trim().slice(0,120);
+ var rpNick=$("fRpNick").value.trim().slice(0,120);
+ var groupType=currentGroupType();
+ var file=$("fImage").files&&$("fImage").files[0];
+ var rulesAgree=$("fRulesAgree").value.trim().slice(0,220);
+ var failRp=$("fFailRp").value.trim().slice(0,950);
+ var fearRp=$("fFearRp").value.trim().slice(0,950);
+ var powerPg=$("fPowerPg").value.trim().slice(0,950);
+
+ if(!discordNick||!rpNick||!file||!rulesAgree||!failRp||!fearRp||!powerPg){
+  st.style.color="#ff7a8a";
+  st.textContent="Lütfen fotoğraf dahil tüm zorunlu alanları doldur.";
+  return;
+ }
+
+ var appCode=generateCode();
+ var embed={
+  title:"🏴 Kulüp / Çete Başvurusu — "+appCode,
+  color:groupType==="Çete"?16743129:9141247,
+  fields:[
+   {name:"🎫 Başvuru Kodu",value:"`"+appCode+"`",inline:true},
+   {name:"📌 Durum",value:"Beklemede",inline:true},
+   {name:"🎮 Oyun",value:game,inline:true},
+   {name:"🏷️ Tür",value:groupType,inline:true},
+   {name:"💬 Discord Nick",value:discordNick,inline:true},
+   {name:"🎭 "+game+" RP Adı",value:rpNick,inline:true},
+   {name:"📜 RP Terimlerine Uyum",value:rulesAgree,inline:false},
+   {name:"❌ Fail RP",value:failRp,inline:false},
+   {name:"😨 Fear RP",value:fearRp,inline:false},
+   {name:"⚡ Power Gaming",value:powerPg,inline:false}
+  ],
+  image:{url:"attachment://"+file.name},
+  timestamp:new Date().toISOString()
+ };
+
+ btn.disabled=true;
+ st.style.color="var(--b)";
+ st.textContent="Başvuru ve görsel Discord'a gönderiliyor...";
+
+ try{
+  var fd=new FormData();
+  fd.append("payload_json",JSON.stringify({embeds:[embed]}));
+  fd.append("files[0]",file,file.name);
+  var res=await fetch(hook,{method:"POST",body:fd});
+  if(!res.ok)throw new Error("HTTP "+res.status);
+
+  cfg.submissions=cfg.submissions||[];
+  cfg.submissions.unshift({
+   code:appCode,
+   status:"Beklemede",
+   note:"",
+   game:game,
+   type:groupType,
+   discordNick:discordNick,
+   rpNick:rpNick,
+   fileName:file.name,
+   date:new Date().toLocaleString("tr-TR")
+  });
+  cfg.submissions=cfg.submissions.slice(0,50);
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(cfg));}catch(err){}
+
+  $("codeVal").textContent=appCode;
+  $("queryInput").value=appCode;
+  $("codeBox").classList.add("on");
+  renderQueryResult(appCode);
+  st.style.color="var(--ok)";
+  st.textContent="✅ Başvurun başarıyla gönderildi!";
+  resetForm();
+ }catch(err){
+  st.style.color="#ff7a8a";
+  st.textContent="⚠️ Gönderim başarısız ("+err.message+"). Dosya boyutunu veya webhook bağlantısını kontrol et.";
+ }finally{
+  btn.disabled=!asBool(cfg.open,true);
+ }
+};
+
+function fld(p,lab,area){
+ var l=h("label","fld");l.appendChild(h("span",0,lab));
+ var i=h(area?"textarea":"input");i.value=get(draft,p)||"";i.dataset.p=p;
+ l.appendChild(i);return l;
+}
+function collect(){
+ document.querySelectorAll("#pform [data-p]").forEach(function(e){
+  set(draft,e.dataset.p,e.type==="checkbox"?e.checked:e.value);
+ });
+}
+function buildForm(){
+ var r=$("pform");r.textContent="";
+ TK.forEach(function(sec){
+  r.appendChild(h("h3",0,sec[0]));
+  sec[1].forEach(function(k){r.appendChild(fld("t."+k[0],k[1],k[2]))});
+ });
+ r.appendChild(h("h3",0,"Sistem & Webhook Ayarları"));
+ var sb=h("div","box");
+ sb.appendChild(fld("webhook","Discord Webhook URL"));
+ sb.appendChild(fld("codePrefix","Başvuru Kodu Ön Eki (ör. MN-KC)"));
+ var chkL=h("label","chk");
+ var chkI=h("input");chkI.type="checkbox";chkI.checked=asBool(draft.open,true);chkI.dataset.p="open";
+ chkL.appendChild(chkI);chkL.appendChild(document.createTextNode("Kulüp & Çete başvurularını aktif tut"));
+ sb.appendChild(chkL);
+ r.appendChild(sb);
+
+ r.appendChild(h("h3",0,"Başvurular ve Durum Yönetimi"));
+ var lb=h("div","box");
+ var list=(draft.submissions&&draft.submissions.length)?draft.submissions:[];
+ if(!list.length){
+  lb.appendChild(h("p",0,"Henüz kayıtlı başvuru yok."));
+ }else{
+  list.forEach(function(item,idx){
+   var row=h("div","log-item");
+   var top=h("div","log-top");
+   top.appendChild(document.createTextNode(item.code+" · "+item.type+" ("+item.game+")"));
+   top.appendChild(document.createTextNode(item.date||""));
+   row.appendChild(top);
+
+   var sub=h("div",0,"Discord: "+item.discordNick+" | RP Adı: "+item.rpNick+" | Görsel: "+(item.fileName||"-"));
+   sub.style.color="var(--mut)";sub.style.marginBottom="10px";
+   row.appendChild(sub);
+
+   var mRow=h("div","row");
+   var stFld=h("label","fld");stFld.style.marginBottom="0";
+   stFld.appendChild(h("span",0,"Başvuru Durumu"));
+   var sel=h("select");
+   ["Beklemede","Onaylandı","Reddedildi"].forEach(function(optVal){
+    var o=document.createElement("option");
+    o.value=optVal;o.textContent=optVal;
+    if(normStatus(item.status)===optVal)o.selected=true;
+    sel.appendChild(o);
+   });
+   sel.dataset.p="submissions."+idx+".status";
+   stFld.appendChild(sel);
+
+   var ntFld=h("label","fld");ntFld.style.marginBottom="0";
+   ntFld.appendChild(h("span",0,"Yönetim Notu"));
+   var ntInp=document.createElement("input");
+   ntInp.value=item.note||"";
+   ntInp.placeholder="Sorgu ekranında görünür (isteğe bağlı)";
+   ntInp.dataset.p="submissions."+idx+".note";
+   ntFld.appendChild(ntInp);
+
+   mRow.appendChild(stFld);
+   mRow.appendChild(ntFld);
+   row.appendChild(mRow);
+   lb.appendChild(row);
+  });
+  var clr=h("button","btn del","Kayıt Geçmişini Temizle");
+  clr.onclick=function(){draft.submissions=[];buildForm()};
+  lb.appendChild(clr);
+ }
+ r.appendChild(lb);
+}
+
+function openAdmin(e){if(e)e.preventDefault();$("ov").classList.add("on");showView()}
+function showView(){
+ $("login").style.display=authed?"none":"block";
+ $("panel").style.display=authed?"block":"none";
+ if(authed){draft=clone(cfg);buildForm();$("msg2").textContent=""}
+ else{$("lmsg").textContent="";$("lp").value=""}
+}
+async function sha(x){
+ var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(x));
+ return Array.from(new Uint8Array(b)).map(function(v){return v.toString(16).padStart(2,"0")}).join("");
+}
+async function doLogin(){
+ if(Date.now()<lockUntil){$("lmsg").textContent="Çok fazla deneme. "+Math.ceil((lockUntil-Date.now())/1000)+" sn bekle.";return}
+ try{
+  var hs=await sha("midnight|"+$("lu").value.trim()+"|"+$("lp").value);
+  if(hs===HASH){authed=true;fails=0;showView()}
+  else{fails++;$("lmsg").textContent="Kullanıcı adı veya şifre hatalı.";if(fails>=5){lockUntil=Date.now()+30000;fails=0}}
+ }catch(e){$("lmsg").textContent="Bu tarayıcıda giriş yapılamıyor."}
+}
+$("adminBtn").onclick=openAdmin;$("adminLink").onclick=openAdmin;
+$("loginBtn").onclick=doLogin;$("lp").onkeydown=function(e){if(e.key==="Enter")doLogin()};
+$("loginClose").onclick=$("closeBtn").onclick=function(){$("ov").classList.remove("on")};
+$("outBtn").onclick=function(){authed=false;draft=null;$("ov").classList.remove("on")};
+
+$("saveBtn").onclick=function(){
+ collect();
+ draft.open=asBool(draft.open,true);
+ if(!String(draft.webhook||"").trim())draft.webhook=DEFAULT_WEBHOOK;
+ cfg=merge(DEF,draft);
+ SAVED=clone(cfg);
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(SAVED));$("msg2").textContent="✅ Kaydedildi.";}
+ catch(e){$("msg2").textContent="⚠️ Depolama uyarısı, değişiklik ekrana uygulandı.";}
+ render();
+ if($("queryRes").classList.contains("on")&&$("queryInput").value.trim()){
+  renderQueryResult($("queryInput").value);
+ }
+};
+$("resetBtn").onclick=function(){
+ try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+ SAVED=null;cfg=clone(DEF);draft=clone(cfg);render();buildForm();$("msg2").textContent="↺ Varsayılana dönüldü.";
+};
+
+syncChoicePills("gameChoices");
+syncChoicePills("typeChoices");
+render();
+
+(function(){
+ var c=$("sky"),x=c.getContext("2d"),S=[],W,H;
+ function rs(){W=c.width=innerWidth;H=c.height=innerHeight;S=[];for(var i=0;i<Math.min(120,W*H/9500);i++)S.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.2,p:Math.random()*6,s:Math.random()*.02+.005,v:Math.random()*.15+.03})}
+ function dr(){x.clearRect(0,0,W,H);S.forEach(function(s){s.p+=s.s;s.y-=s.v;if(s.y<0)s.y=H;x.globalAlpha=.3+.7*Math.abs(Math.sin(s.p));x.fillStyle="#cfd6ff";x.beginPath();x.arc(s.x,s.y,s.r,0,6.3);x.fill()});requestAnimationFrame(dr)}
+ rs();addEventListener("resize",rs);dr();
+})();
+</script>
+</body>
+</html>
